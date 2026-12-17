@@ -1,10 +1,9 @@
 import type { APIRoute } from "astro";
-import { app } from "../../../firebase/server";
-import { getAuth } from "firebase-admin/auth";
+import { verifyFirebaseIdToken } from "../../../firebase/verify";
+
+export const prerender = false;
 
 export const GET: APIRoute = async ({ request, cookies, redirect }) => {
-  const auth = getAuth(app);
-
   /* Get token from request headers */
   const idToken = request.headers.get("Authorization")?.split("Bearer ")[1];
   if (!idToken) {
@@ -15,23 +14,28 @@ export const GET: APIRoute = async ({ request, cookies, redirect }) => {
   }
 
   /* Verify id token */
-  try {
-    await auth.verifyIdToken(idToken);
-  } catch (error) {
+  const decoded = await verifyFirebaseIdToken(idToken);
+  if (!decoded) {
     return new Response(
       "Invalid token",
       { status: 401 }
     );
   }
 
-  /* Create and set session cookie */
-  const fiveDays = 60 * 60 * 24 * 5 * 1000;
-  const sessionCookie = await auth.createSessionCookie(idToken, {
-    expiresIn: fiveDays,
-  });
-
-  cookies.set("session", sessionCookie, {
+  /* Store the verified ID token as the session credential */
+  const maxAge = Math.max(0, (decoded.exp ?? 0) - Math.floor(Date.now() / 1000));
+  cookies.set("session", idToken, {
     path: "/",
+    httpOnly: true,
+    secure: import.meta.env.PROD,
+    sameSite: "lax",
+    maxAge,
+  });
+  cookies.set("logged_in", "1", {
+    path: "/",
+    secure: import.meta.env.PROD,
+    sameSite: "lax",
+    maxAge,
   });
 
   return redirect("/dashboard");

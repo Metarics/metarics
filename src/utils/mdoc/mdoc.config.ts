@@ -23,7 +23,7 @@ export const config: Config = {
               spain: '🇪🇸',
               france: '🇫🇷',
             }
-            return countryToEmojiMap[country] ?? '🏳'
+            return countryToEmojiMap[country as keyof typeof countryToEmojiMap] ?? '🏳'
           },
         },
     }

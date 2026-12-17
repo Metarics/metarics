@@ -3,11 +3,11 @@ import type { CollectionEntry } from 'astro:content';
 import PostPreview from './PostPreview.astro'
 
 interface Props {
-    post: CollectionEntry<'blog'>
+    posts: CollectionEntry<'blog'>[]
 }
 
 const { posts } = Astro.props
-const sortedPosts = posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+const sortedPosts = posts.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 ---
 <section class="post-preview__list">
     {sortedPosts.map((post) => (

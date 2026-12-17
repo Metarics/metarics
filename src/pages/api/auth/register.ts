@@ -1,35 +1,24 @@
 import type { APIRoute } from "astro";
-import { getAuth } from "firebase-admin/auth";
-import { app } from "../../../firebase/server";
+import { verifyFirebaseIdToken } from "../../../firebase/verify";
+
+export const prerender = false;
 
 export const POST: APIRoute = async ({ request, redirect }) => {
-  const auth = getAuth(app);
-
-  /* Get form data */
-  const formData = await request.formData();
-  const email = formData.get("email")?.toString();
-  const password = formData.get("password")?.toString();
-  const name = formData.get("name")?.toString();
-
-  if (!email || !password || !name) {
+  const idToken = request.headers.get("Authorization")?.split("Bearer ")[1];
+  if (!idToken) {
     return new Response(
-      "Error: Missing form data",
-      { status: 400 }
+      "No token found",
+      { status: 401 }
     );
   }
 
-  /* Create user */
-  try {
-    await auth.createUser({
-      email,
-      password,
-      displayName: name,
-    });
-  } catch (error: any) {
+  const decoded = await verifyFirebaseIdToken(idToken);
+  if (!decoded) {
     return new Response(
-      `Error : ${error.message}`,
-      { status: 400 }
+      "Invalid token",
+      { status: 401 }
     );
   }
+
   return redirect("/");
 };

@@ -1,23 +1,9 @@
 ---
 import { SITE } from "../config";
-import SvgIcon from "./SvgIcon.astro";
-import { Icon } from "astro-icon";
+import { Icon } from "astro-icon/components";
 import ModeSwitcherBtn from "./ModeSwitcherBtn.svelte";
 import SearchBtn from "./SearchBtn.svelte";
-import { app } from "../firebase/server";
-import { getAuth } from "firebase-admin/auth";
-
-const auth = getAuth(app);
-let logged_in: boolean = false;
-if (Astro.cookies.has("session")) {
-    const sessionCookie = Astro.cookies.get("session")!.value;
-    const decodedCookie = await auth.verifySessionCookie(sessionCookie);
-    if (decodedCookie) {
-        logged_in = true;
-    }
-}
 ---
-
 <header class="header">
     <div class="header__logo">
         <a href="/" class="avatar">
@@ -41,26 +27,11 @@ if (Astro.cookies.has("session")) {
                     <li>
                         <SearchBtn client:visible />
                     </li>
-                    {
-                        logged_in ? (
-                            <li>
-                                <a href="/dashboard">
-                                    <Icon class="h-6 w-6" name="mdi:account" />
-                                </a>
-                            </li>
-                        ) : (
-                            <>
-                                <li>
-                                    <a href="/signin">
-                                        <Icon
-                                            class="h-6 w-6"
-                                            name="mdi:account"
-                                        />
-                                    </a>
-                                </li>
-                            </>
-                        )
-                    }
+                    <li>
+                        <a id="account-link" href="/signin" title="Sign in">
+                            <Icon class="h-6 w-6" name="mdi:account" />
+                        </a>
+                    </li>
                     <li>
                         <a
                             href={SITE.githubUrl}
@@ -85,20 +56,6 @@ if (Astro.cookies.has("session")) {
                             <Icon class="h-6 w-6" name="mdi:whatsapp" />
                         </a>
                     </li>
-                    <!-- <li>
-                        <a href={ SITE.githubUrl } title={`${ SITE.name }'s Github URL'`}>
-                            <img height="32px" width="32px" src="./whatsapp-svgrepo-com.svg"/>
-                        </a>
-                    </li> -->
-                    <!-- <li>
-                        <a href="/rss.xml" title="RSS">
-                            <SvgIcon>
-                                <path d="M4 11a9 9 0 0 1 9 9"></path>
-                                <path d="M4 4a16 16 0 0 1 16 16"></path>
-                                <circle cx="5" cy="19" r="1"></circle>
-                            </SvgIcon>
-                        </a>
-                    </li> -->
                     <li>
                         <ModeSwitcherBtn client:visible />
                     </li>
@@ -107,6 +64,19 @@ if (Astro.cookies.has("session")) {
         </div>
     </div>
 </header>
+<script>
+    function updateAccountLink() {
+        const link = document.getElementById("account-link");
+        if (!link) return;
+        const loggedIn = document.cookie
+            .split(";")
+            .some((cookie) => cookie.trim() === "logged_in=1");
+        link.setAttribute("href", loggedIn ? "/dashboard" : "/signin");
+        link.setAttribute("title", loggedIn ? "Dashboard" : "Sign in");
+    }
+    updateAccountLink();
+    document.addEventListener("astro:page-load", updateAccountLink);
+</script>
 
 <style>
     .header {

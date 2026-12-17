@@ -19,16 +19,25 @@ yarn dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Requires Firebase project credentials (client + admin SDK) for auth and view-count tracking — see `src/firebase`.
+Set the public Firebase client configuration before building: `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_STORAGE_BUCKET`, `PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, and `PUBLIC_FIREBASE_APP_ID`.
+
+## Deploying
+
+The site is deployed as the `metarics` Cloudflare Worker at **https://metarics.nandanvarma.com**. Every page is prerendered except the auth API routes and the sign-in/dashboard pages, which verify Firebase ID tokens server-side with `jose` against Google's public JWKS. No server secrets are needed — only the public `PUBLIC_FIREBASE_*` build-time variables.
+
+```bash
+yarn build
+yarn deploy   # cf deploy
+```
 
 ## Built with
 
 - [Astro](https://astro.build) — content collections, MDX, Markdoc
 - [Svelte](https://svelte.dev) + [React](https://react.dev) — interactive components
-- [Firebase](https://firebase.google.com) (client + admin) — auth, view counts
+- [Firebase](https://firebase.google.com) — client auth with server-side ID token verification
 - [Lunr](https://lunrjs.com) — client-side search index
 - [Tailwind CSS](https://tailwindcss.com)
-- Deployed on [Vercel](https://vercel.com)
+- Deployed on [Cloudflare Workers](https://workers.cloudflare.com)
 
 ## What I learnt
 

@@ -1,6 +1,5 @@
 ---
 export const prerender = true
-import type { InferGetStaticParamsType, InferGetStaticPropsType } from 'astro'
 import { getCollection } from 'astro:content'
 import { PAGE_SIZE } from '$/config'
 import DefaultPageLayout from '$/layouts/default.astro'
@@ -10,7 +9,7 @@ import Paginator from '$/components/Paginator.astro'
 let title = 'Posts By Tags'
 let description = 'All the articles posted so far...'
 
-export async function getStaticPaths({ paginate }) {
+export async function getStaticPaths() {
   const allPosts = await getCollection('blog')
   const allTags = new Set<string>()
   allPosts.flatMap(post => {
@@ -19,18 +18,29 @@ export async function getStaticPaths({ paginate }) {
 
   return Array.from(allTags).flatMap((tag) => {
     const filteredPosts = allPosts.filter((post) => post.data.tags.includes(tag))
-    return paginate(filteredPosts, {
-      params: { tag },
-      pageSize: PAGE_SIZE
-    });
+    const lastPage = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE))
+    return Array.from({ length: lastPage }, (_, index) => {
+      const currentPage = index + 1
+      return {
+        params: { tag, page: String(currentPage) },
+        props: {
+          page: {
+            data: filteredPosts.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
+            currentPage,
+            lastPage,
+            url: {
+              prev: currentPage > 1 ? `/tags/${tag}/${currentPage - 1}` : undefined,
+              next: currentPage < lastPage ? `/tags/${tag}/${currentPage + 1}` : undefined,
+            },
+          },
+        },
+      }
+    })
   });
 }
 
-type Params = InferGetStaticParamsType<typeof getStaticPaths>;
-type Props =  InferGetStaticPropsType<typeof getStaticPaths>;
-
-const { page } = Astro.props as Props
-const { tag } = Astro.params as Params
+const { page } = Astro.props
+const { tag } = Astro.params
 ---
 
 <DefaultPageLayout content={{ title: `Posts by Tag: ${tag}`, description: `all of the articles we have posted and linked so far under the tag: ${tag}` }}>

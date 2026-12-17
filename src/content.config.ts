@@ -1,13 +1,15 @@
 import { z, defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
 
-const blogCollection = defineCollection({
+const blog = defineCollection({
+    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
     schema: z.object({
         title: z.string().max(100, 'The title length must be less than or equal to 100 chars'),
         description: z.string(),
         tags: z.array(z.string()),
         author: z.string(),
         authorImage: z.string().optional(),
-        // authorTwitter: z.string(),
+        authorTwitter: z.string().optional(),
         date: z.string(),
         image: z.string().optional(),
         category: z.string(),
@@ -15,5 +17,5 @@ const blogCollection = defineCollection({
 })
 
 export const collections = {
-    'blog': blogCollection
+    blog,
 }

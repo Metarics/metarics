@@ -1,6 +1,6 @@
 ---
 import PostDraftPreview from './PostDraftPreview.astro'
-const { posts } = Astro.props
+const { posts } = Astro.props as { posts: Array<{ file: string; frontmatter: Record<string, any> }> }
 ---
 <section class="post-draft-preview__list">
     {posts.map((post) => (
