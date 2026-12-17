@@ -6,15 +6,16 @@ import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import { defineConfig } from "astro/config";
-import vercel from "@astrojs/vercel";
+import cloudflare from "@astrojs/cloudflare";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 // @ts-check
 export default defineConfig(/** @type {import('astro').AstroUserConfig} */{
-  output: 'server',
   site: 'https://metarics.nandanvarma.com',
+  // Every page is prerendered; only the auth routes and session pages run on demand.
+  session: false,
   integrations: [
     mdx(),
     react(),
@@ -29,5 +30,5 @@ export default defineConfig(/** @type {import('astro').AstroUserConfig} */{
       }
     }
   },
-  adapter: vercel()
+  adapter: cloudflare({ imageService: 'compile' })
 });
