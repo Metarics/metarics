@@ -1,21 +1,21 @@
 ---
-import { app } from "../firebase/server";
-import { getAuth } from "firebase-admin/auth";
+export const prerender = false;
+
+import { verifyFirebaseIdToken } from "../firebase/verify";
 import Layout from "../layouts/default.astro";
 
 const title = "Log in";
 const description = "access the webpage with your credentials";
 
 /* Check if the user is authenticated */
-const auth = getAuth(app);
-if (Astro.cookies.has("session")) {
-    const sessionCookie = Astro.cookies.get("session")?.value;
-    if (sessionCookie) {
-        const decodedCookie = await auth.verifySessionCookie(sessionCookie);
-        if (decodedCookie) {
-            return Astro.redirect("/dashboard");
-        }
+const sessionCookie = Astro.cookies.get("session")?.value;
+if (sessionCookie) {
+    const decodedCookie = await verifyFirebaseIdToken(sessionCookie);
+    if (decodedCookie) {
+        return Astro.redirect("/dashboard");
     }
+    Astro.cookies.delete("session", { path: "/" });
+    Astro.cookies.delete("logged_in", { path: "/" });
 }
 ---
 
