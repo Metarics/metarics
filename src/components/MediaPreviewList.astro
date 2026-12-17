@@ -1,6 +1,7 @@
 ---
 import MediaPreview from './MediaPreview.astro'
-const { posts } = Astro.props
+import type { MediaExternallyHostedVideo } from '$/utils/media'
+const { posts } = Astro.props as { posts: MediaExternallyHostedVideo[] }
 ---
 <section class="media-preview__list">
     {posts.map((post) => (

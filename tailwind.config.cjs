@@ -30,7 +30,10 @@ module.exports = {
                             color: colors.dark.primary,
                             borderColor: colors.primary
                         },
-                        'blockquote > p::before, p::after': {
+                        'blockquote > p::before': {
+                            color: colors.primary,
+                        },
+                        'blockquote > p::after': {
                             color: colors.primary,
                         },
                     },
@@ -48,7 +51,10 @@ module.exports = {
                             fontSize: theme("fontSize.2xl"),
                             borderColor: colors.dark.primary,
                         },
-                        'blockquote > p::before, p::after': {
+                        'blockquote > p::before': {
+                            color: colors.dark.primary,
+                        },
+                        'blockquote > p::after': {
                             color: colors.dark.primary,
                         },
                         h1: {

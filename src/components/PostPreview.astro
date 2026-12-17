@@ -6,7 +6,7 @@ interface Props {
     post: CollectionEntry<'blog'>
 }
 
-const { post: { data: post, slug } } = Astro.props
+const { post: { data: post, id } } = Astro.props
 ---
 <div transition:name={`card ${post.title}`} class="post-preview">
     <div class="sm:w-20 md:w-32">
@@ -17,7 +17,7 @@ const { post: { data: post, slug } } = Astro.props
     </div>
     <div class="flex-1">
         <h4 transition:name={`title ${post.title}`} class="post-preview__title dark:text-theme-dark-primary">
-            <a href={`/blog/${slug}`} title={post.title}>{post.title}</a>
+            <a href={`/blog/${id}`} title={post.title}>{post.title}</a>
         </h4>
         <p class="post-preview__desc">
             {post.description}

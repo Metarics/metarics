@@ -3,10 +3,9 @@
  * Access to user info is provided at AuthContext in components
  */
 import { initializeApp } from 'firebase/app'
-let
-  resolve,
-  firebaseInstance,
-  firestoreInstance
+let resolve: (value: unknown) => void
+let firebaseInstance: any
+let firestoreInstance: any
 
 const firebaseConfig = {
     apiKey: "AIzaSyA4JsIV-WevFvSRXfQWRpKUpvqWCheIxlQ",
@@ -38,7 +37,7 @@ const firebaseConfig = {
   export async function getFirestore () {
     if (firestoreInstance) return firestoreInstance
   
-    const { getFirestore } = import('firebase/firestore')
+    const { getFirestore } = await import('firebase/firestore')
     await getInstance()
     firestoreInstance = getFirestore()
     return firestoreInstance

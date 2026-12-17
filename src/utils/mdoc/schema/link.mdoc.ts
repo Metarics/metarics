@@ -2,7 +2,7 @@ import type { Schema } from '@markdoc/markdoc';
 import { Tag } from '@markdoc/markdoc';
 
 const SITE_DOMAIN = 'astro-ink.vercel.app'
-function getHrefTarget(attributes) {
+function getHrefTarget(attributes: any) {
     const href = attributes.href;
     if (
       href.includes(SITE_DOMAIN) ||

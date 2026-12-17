@@ -1,4 +1,6 @@
 ---
+export const prerender = true
+
 import DefaultPageLayout from '$/layouts/default.astro'
 import PostDraftPreviewList from '$/components/PostDraftPreviewList.astro'
 import Paginator from '$/components/Paginator.astro'
@@ -7,18 +9,32 @@ import { SITE, PAGE_SIZE } from '$/config'
 let title = 'Drafts'
 let description = 'You\'re viewing a list of unpublished articles on the site. Accuracy or correctness isn\'t guranteed...'
 
-export async function getStaticPaths({ paginate, rss }) {
-    let allPosts = []
-    try {
-        allPosts = await Astro.glob('../../drafts/*.md');
-    } catch(error) {
-        console.log('No draft posts found while generating the index page for the draft pages')
-    }
-    const sortedPosts = allPosts.sort((a, b) => new Date(b.date) - new Date(a.date));
+export async function getStaticPaths() {
+    const modules = import.meta.glob('../../drafts/*.md', { eager: true }) as Record<string, { frontmatter?: Record<string, any> }>
+    const allPosts = Object.entries(modules).map(([file, mod]) => ({
+        file,
+        frontmatter: mod.frontmatter ?? {},
+    }))
+    const sortedPosts = allPosts.sort((a, b) => new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime());
+    const lastPage = Math.max(1, Math.ceil(sortedPosts.length / PAGE_SIZE));
 
-    return paginate(sortedPosts, {
-      pageSize: PAGE_SIZE
-    })
+    return Array.from({ length: lastPage }, (_, index) => {
+        const currentPage = index + 1;
+        return {
+            params: { page: currentPage === 1 ? undefined : String(currentPage) },
+            props: {
+                page: {
+                    data: sortedPosts.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
+                    currentPage,
+                    lastPage,
+                    url: {
+                        prev: currentPage > 1 ? (currentPage === 2 ? '/drafts' : `/drafts/${currentPage - 1}`) : undefined,
+                        next: currentPage < lastPage ? `/drafts/${currentPage + 1}` : undefined,
+                    },
+                },
+            },
+        };
+    });
 }
 
 const { page } = Astro.props

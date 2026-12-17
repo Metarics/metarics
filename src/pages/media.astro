@@ -4,7 +4,7 @@ export const prerender = true
 import DefaultPageLayout from '$/layouts/default.astro'
 import MediaPreviewList from '$/components/MediaPreviewList.astro'
 import { SITE } from '../config'
-import { DEFAULT_MEDIA_URL } from '../utils/media'
+import { DEFAULT_MEDIA_URL, type MediaExternallyHostedVideo } from '../utils/media'
 import { toFeedToJsonUrl, toMediaFormatFromFeed2JsonUrl } from '../utils/media-yt-feed'
 
 /* Astro Ink's Media settings */
@@ -16,7 +16,7 @@ let description = 'Media shared with the club!'
 
 const response = await fetch(SITE.ytChannelId ? toFeedToJsonUrl(SITE.ytChannelId) : DEFAULT_MEDIA_URL )
 const allPosts = await response.json()
-const sortedPosts = (SITE.ytChannelId ? toMediaFormatFromFeed2JsonUrl(allPosts) : allPosts).sort((a, b) => new Date(b.date) - new Date(a.date))
+const sortedPosts = (SITE.ytChannelId ? toMediaFormatFromFeed2JsonUrl(allPosts) : allPosts as MediaExternallyHostedVideo[]).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 ---
 <DefaultPageLayout content={{ title, description }}>
     <MediaPreviewList posts={sortedPosts} />
